@@ -1,16 +1,16 @@
 package stellarburgers;
 
 import io.restassured.RestAssured;
-import io.restassured.response.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 
 public class UserCreateTest {
+
+    UserClient userClient = new UserClient();
 
     String name = "Kirill";
     String password = "123456";
@@ -24,17 +24,9 @@ public class UserCreateTest {
         RestAssured.baseURI = "https://qa-stellarburgers.education-services.ru";
     }
 
-    // Метод для регистрации пользователя
-    public Response registerUser() {
-        return given()
-                .header("Content-type", "application/json")
-                .body(json)
-                .post("/api/auth/register");
-    }
-
     @Test
     public void createUser() {
-        registerUser()
+        userClient.registerUser(json)
                 .then()
                 .statusCode(200)
                 .body("success", equalTo(true));
@@ -43,13 +35,13 @@ public class UserCreateTest {
     @Test
     public void createUserAgain() {
         // Первая регистрация
-        registerUser()
+        userClient.registerUser(json)
                 .then()
                 .statusCode(200)
                 .body("success", equalTo(true));
 
         // Повторная регистрация
-        registerUser()
+        userClient.registerUser(json)
                 .then()
                 .statusCode(403)
                 .body("success", equalTo(false));
@@ -59,10 +51,7 @@ public class UserCreateTest {
     public void createUserWithoutName() {
         String jsonWithoutName = "{\"email\": \"" + email + "\", \"password\": \"" + password + "\"}";
 
-        given()
-                .header("Content-type", "application/json")
-                .body(jsonWithoutName)
-                .post("/api/auth/register")
+        userClient.registerUser(jsonWithoutName)
                 .then()
                 .statusCode(403)
                 .body("success", equalTo(false))
