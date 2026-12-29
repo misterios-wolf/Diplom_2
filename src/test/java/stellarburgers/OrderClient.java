@@ -28,4 +28,17 @@ public class OrderClient {
                 .body(order)
                 .post("/api/orders");
     }
+
+    // Метод для получения заказов с авторизацией
+    public Response getUserOrders(String accessToken) {
+        return given()
+                .header("Authorization", accessToken)
+                .get("/api/orders");
+    }
+
+    // Метод для получения заказов без авторизации
+    public Response getUserOrdersWithoutAuthorization() {
+        return given()
+                .get("/api/orders");
+    }
 }
