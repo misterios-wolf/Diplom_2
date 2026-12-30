@@ -29,7 +29,8 @@ public class UserLoginTest {
         Response response = userClient.registerUser(json);
 
         response.then()
-                .assertThat()
+                .statusCode(200)
+                .body("success", equalTo(true))
                 .body("accessToken", notNullValue());
 
         accessToken = response.jsonPath().getString("accessToken");
@@ -40,6 +41,7 @@ public class UserLoginTest {
         userClient.loginUser(json)
                 .then()
                 .statusCode(200)
+                .body("accessToken", notNullValue())
                 .body("success", equalTo(true));
     }
 

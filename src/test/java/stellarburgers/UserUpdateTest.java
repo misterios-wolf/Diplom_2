@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 
 public class UserUpdateTest {
 
@@ -27,6 +28,11 @@ public class UserUpdateTest {
         RestAssured.baseURI = "https://qa-stellarburgers.education-services.ru";
         Response response = userClient.registerUser(json);
         accessToken = response.jsonPath().getString("accessToken");
+
+        response.then()
+                .statusCode(200)
+                .body("success", equalTo(true))
+                .body("accessToken", notNullValue());
     }
 
     @Test

@@ -41,7 +41,8 @@ public class OrderCreateTest {
         Response response = userClient.registerUser(json);
 
         response.then()
-                .assertThat()
+                .statusCode(200)
+                .body("success", equalTo(true))
                 .body("accessToken", notNullValue());
 
         accessToken = response.jsonPath().getString("accessToken");
