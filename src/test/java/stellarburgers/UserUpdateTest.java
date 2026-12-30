@@ -1,9 +1,12 @@
 package stellarburgers;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -36,11 +39,12 @@ public class UserUpdateTest {
     }
 
     @Test
+    @DisplayName("Изменение данных пользователя с авторизацией")
+    @Description("Проверка успешного изменения имени авторизованного пользователя")
     public void updateUserWithAuthorization() {
         String newName = "Kirill007";
-        String jsonWithNewName = "{\"name\": \"" + newName + "\"}";
 
-        userClient.updateUser(accessToken, jsonWithNewName)
+        updateUserWithAuthorization(newName)
                 .then()
                 .statusCode(200)
                 .body("success", equalTo(true))
@@ -48,15 +52,28 @@ public class UserUpdateTest {
     }
 
     @Test
+    @DisplayName("Изменение данных пользователя без авторизации")
+    @Description("Проверка ошибки при попытке изменить данные без авторизации")
     public void updateUserWithoutAuthorization() {
         String newName = "Kirill007";
-        String jsonWithNewName = "{\"name\": \"" + newName + "\"}";
 
-        userClient.updateUserWithoutAuthorization(jsonWithNewName)
+        updateUserWithoutAuthorization(newName)
                 .then()
                 .statusCode(401)
                 .body("success", equalTo(false))
                 .body("message", equalTo("You should be authorised"));
+    }
+
+    @Step("Изменение имени пользователя с авторизацией")
+    private Response updateUserWithAuthorization(String newName) {
+        String jsonWithNewName = "{\"name\": \"" + newName + "\"}";
+        return userClient.updateUser(accessToken, jsonWithNewName);
+    }
+
+    @Step("Попытка изменения имени пользователя без авторизации")
+    private Response updateUserWithoutAuthorization(String newName) {
+        String jsonWithNewName = "{\"name\": \"" + newName + "\"}";
+        return userClient.updateUserWithoutAuthorization(jsonWithNewName);
     }
 
     @AfterEach

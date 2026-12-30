@@ -1,9 +1,12 @@
 package stellarburgers;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -37,8 +40,10 @@ public class UserLoginTest {
     }
 
     @Test
+    @DisplayName("Успешная авторизация пользователя")
+    @Description("Проверка успешной авторизации зарегистрированного пользователя")
     public void loginUser() {
-        userClient.loginUser(json)
+        loginUserWithCorrectData()
                 .then()
                 .statusCode(200)
                 .body("accessToken", notNullValue())
@@ -46,14 +51,25 @@ public class UserLoginTest {
     }
 
     @Test
+    @DisplayName("Авторизация с неверными логином и паролем")
+    @Description("Проверка ошибки при авторизации с неверными учётными данными")
     public void loginUserWithWrongPassword() {
-        String wrongJson = "{\"email\": \"wrong@yandex.ru\", \"password\": \"wrongPassword\"}";
-
-        userClient.loginUser(wrongJson)
+        loginUserWithWrongData()
                 .then()
                 .statusCode(401)
                 .body("success", equalTo(false))
                 .body("message", equalTo("email or password are incorrect"));
+    }
+
+    @Step("Авторизация пользователя с правильными данными")
+    private Response loginUserWithCorrectData() {
+        return userClient.loginUser(json);
+    }
+
+    @Step("Авторизация пользователя с неверными логином и паролем")
+    private Response loginUserWithWrongData() {
+        String wrongJson = "{\"email\": \"wrong@yandex.ru\", \"password\": \"wrongPassword\"}";
+        return userClient.loginUser(wrongJson);
     }
 
     @AfterEach

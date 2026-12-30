@@ -1,9 +1,12 @@
 package stellarburgers;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -49,8 +52,10 @@ public class OrderCreateTest {
     }
 
     @Test
+    @DisplayName("Создание заказа с авторизацией")
+    @Description("Проверка успешного создания заказа авторизованным пользователем")
     public void createOrderWithAuthorization() {
-        Response response = orderClient.createOrder(accessToken, ingredients);
+        Response response = createOrderWithAuthorizationStep();
 
         response.then()
                 .statusCode(200)
@@ -61,38 +66,59 @@ public class OrderCreateTest {
     }
 
     @Test
+    @DisplayName("Создание заказа без авторизации")
+    @Description("Проверка возможности создания заказа без авторизации")
     public void createOrderWithoutAuthorization() {
-        Response response = orderClient.createOrderWithoutAuthorization(ingredients);
-
-        response.then()
+        createOrderWithoutAuthorizationStep()
+                .then()
                 .statusCode(200)
                 .body("success", equalTo(true))
                 .body("order.number", notNullValue());
     }
 
     @Test
+    @DisplayName("Создание заказа без ингредиентов")
+    @Description("Проверка ошибки при создании заказа без ингредиентов")
     public void createOrderWithoutIngredients() {
-        List<String> emptyIngredients = new ArrayList<String>();
-
-        Response response = orderClient.createOrder(accessToken, emptyIngredients);
-
-        response.then()
+        createOrderWithoutIngredientsStep()
+                .then()
                 .statusCode(400)
                 .body("success", equalTo(false))
                 .body("message", equalTo("Ingredient ids must be provided"));
     }
 
     @Test
+    @DisplayName("Создание заказа с неверными хешем ингредиентов")
+    @Description("Проверка ошибки при создании заказа с неверными идентификаторами ингредиентов")
     public void createOrderWithWrongIngredients() {
-        List<String> wrongIngredients = new ArrayList<String>();
-        wrongIngredients.add("123456789012345678901234");
-
-        Response response = orderClient.createOrder(accessToken, wrongIngredients);
-
-        response.then()
+        createOrderWithWrongIngredientsStep()
+                .then()
                 .statusCode(400)
                 .body("success", equalTo(false))
                 .body("message", equalTo("One or more ids provided are incorrect"));
+    }
+
+    @Step("Создание заказа с авторизацией")
+    private Response createOrderWithAuthorizationStep() {
+        return orderClient.createOrder(accessToken, ingredients);
+    }
+
+    @Step("Создание заказа без авторизации")
+    private Response createOrderWithoutAuthorizationStep() {
+        return orderClient.createOrderWithoutAuthorization(ingredients);
+    }
+
+    @Step("Создание заказа без ингредиентов")
+    private Response createOrderWithoutIngredientsStep() {
+        List<String> emptyIngredients = new ArrayList<String>();
+        return orderClient.createOrder(accessToken, emptyIngredients);
+    }
+
+    @Step("Создание заказа с неверным хешем ингредиентов")
+    private Response createOrderWithWrongIngredientsStep() {
+        List<String> wrongIngredients = new ArrayList<String>();
+        wrongIngredients.add("123456789012345678901234");
+        return orderClient.createOrder(accessToken, wrongIngredients);
     }
 
     @AfterEach

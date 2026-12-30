@@ -1,9 +1,12 @@
 package stellarburgers;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -53,10 +56,11 @@ public class OrderGetTest {
     }
 
     @Test
+    @DisplayName("Получение заказов авторизованного пользователя")
+    @Description("Проверка получения списка заказов авторизованным пользователем")
     public void getUserOrdersWithAuthorization() {
-        Response response = orderClient.getUserOrders(accessToken);
-
-        response.then()
+        getUserOrdersWithAuthorizationStep()
+                .then()
                 .statusCode(200)
                 .body("success", equalTo(true))
                 .body("orders", notNullValue())
@@ -66,13 +70,24 @@ public class OrderGetTest {
     }
 
     @Test
+    @DisplayName("Получение заказов без авторизации")
+    @Description("Проверка ошибки при попытке получить заказы без авторизации")
     public void getUserOrdersWithoutAuthorization() {
-        Response response = orderClient.getUserOrdersWithoutAuthorization();
-
-        response.then()
+        getUserOrdersWithoutAuthorizationStep()
+                .then()
                 .statusCode(401)
                 .body("success", equalTo(false))
                 .body("message", equalTo("You should be authorised"));
+    }
+
+    @Step("Получение заказов пользователя с авторизацией")
+    private Response getUserOrdersWithAuthorizationStep() {
+        return orderClient.getUserOrders(accessToken);
+    }
+
+    @Step("Получение заказов пользователя без авторизации")
+    private Response getUserOrdersWithoutAuthorizationStep() {
+        return orderClient.getUserOrdersWithoutAuthorization();
     }
 
     @AfterEach
